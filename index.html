@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>صرح الإعلام الرقمي | البوابة الرئيسية</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0b111a;
+      --card: #131c28;
+      --card-border: rgba(255, 255, 255, 0.08);
+      --text: #f3f6fa;
+      --muted: #9fb0c3;
+      --accent: #c81e1e;
+      --gold: #d4af37;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; }
+    body {
+      background: linear-gradient(180deg, #0b111a 0%, #101926 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 16px 36px;
+    }
+    .container { max-width: 520px; margin: 0 auto; }
+    .hero {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-top: 3px solid var(--accent);
+      border-radius: 16px;
+      padding: 20px 18px;
+      text-align: center;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(212, 175, 55, 0.14);
+      color: var(--gold);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 { font-size: 21px; font-weight: 800; margin-bottom: 8px; }
+    .desc { font-size: 13.5px; line-height: 1.7; color: var(--muted); }
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold);
+      margin: 16px 4px 10px;
+      letter-spacing: 0.2px;
+    }
+    .grid { display: flex; flex-direction: column; gap: 10px; }
+    .btn-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-decoration: none;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 14px 16px;
+      border-radius: 14px;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .btn-card:active { transform: scale(0.985); background: #192536; border-color: rgba(212, 175, 55, 0.45); }
+    .btn-right { display: flex; align-items: center; gap: 12px; }
+    .icon-box {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+    }
+    .btn-title { font-size: 15px; font-weight: 700; display: block; }
+    .btn-sub { font-size: 12px; color: var(--muted); display: block; margin-top: 2px; }
+    .arrow { color: var(--gold); font-size: 16px; font-weight: bold; }
+    .footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <div class="badge">البوابة الرئيسية</div>
+      <h1>🏛️ صرح الإعلام الرقمي</h1>
+      <p class="desc">منصة إخبارية وتحليلية مستقلة وموضوعية؛ نضع الخبر في سياقه ونقدّم القراءات والمتابعات الميدانية والسياسية بوضوح ومهنية.</p>
+    </div>
+
+    <div class="section-title">قنوات النشر والتفاعل</div>
+    <div class="grid">
+      <a class="btn-card" href="https://t.me/EL_Yemendz" target="_blank" rel="noopener">
+        <div class="btn-right">
+          <div class="icon-box">📡</div>
+          <div>
+            <span class="btn-title">قناة تيليجرام الرسمية</span>
+            <span class="btn-sub">العاجل، حصاد الأخبار، والقراءات التحليلية</span>
+          </div>
+        </div>
+        <span class="arrow">←</span>
+      </a>
+
+      <a class="btn-card" href="https://t.me/LEDCgroup" target="_blank" rel="noopener">
+        <div class="btn-right">
+          <div class="icon-box">💬</div>
+          <div>
+            <span class="btn-title">ساحة النقاش</span>
+            <span class="btn-sub">مساحة الحوار وتبادل الآراء حول المستجدات</span>
+          </div>
+        </div>
+        <span class="arrow">←</span>
+      </a>
+
+      <a class="btn-card" href="https://t.me/Musa1Adman_bot" target="_blank" rel="noopener">
+        <div class="btn-right">
+          <div class="icon-box">✉️</div>
+          <div>
+            <span class="btn-title">التواصل مع الإدارة</span>
+            <span class="btn-sub">إرسال الملاحظات والمقترحات والتواصل المباشر</span>
+          </div>
+        </div>
+        <span class="arrow">←</span>
+      </a>
+    </div>
+
+    <div class="section-title">الحسابات الأخرى للمنصة</div>
+    <div class="grid">
+      <a class="btn-card" href="https://x.com/EL_Yemendz" target="_blank" rel="noopener">
+        <div class="btn-right">
+          <div class="icon-box">𝕏</div>
+          <div>
+            <span class="btn-title">منصة إكس (X)</span>
+            <span class="btn-sub">متابعة التحديثات والملخصات السريعة</span>
+          </div>
+        </div>
+        <span class="arrow">←</span>
+      </a>
+    </div>
+
+    <div class="footer">
+      صرح الإعلام الرقمي — مستقلون في الطرح، ملتزمون بالموضوعية.
+    </div>
+  </div>
+
+  <script>
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+  </script>
+</body>
+</html>
