@@ -4,99 +4,166 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>صرح الإعلام الرقمي | البوابة الرئيسية</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #0b111a;
-      --card: #131c28;
-      --card-border: rgba(255, 255, 255, 0.08);
-      --text: #f3f6fa;
-      --muted: #9fb0c3;
-      --accent: #c81e1e;
-      --gold: #d4af37;
+      --bg: #0b0f17;
+      --card: #121824;
+      --card-hover: #182132;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3f6fb;
+      --muted: #9aa6bd;
+      --accent: #e11d48;
+      --badge-bg: rgba(234, 179, 8, 0.14);
+      --badge-text: #facc15;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
-      background: linear-gradient(180deg, #0b111a 0%, #101926 100%);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif;
+      background: var(--bg);
       color: var(--text);
+      line-height: 1.6;
+      padding: 18px 14px 28px;
       min-height: 100vh;
-      padding: 20px 16px 36px;
     }
-    .container { max-width: 520px; margin: 0 auto; }
+
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
     .hero {
-      background: var(--card);
-      border: 1px solid var(--card-border);
+      position: relative;
+      background: linear-gradient(180deg, #151c2b 0%, #101622 100%);
+      border: 1px solid var(--border);
       border-top: 3px solid var(--accent);
-      border-radius: 16px;
-      padding: 20px 18px;
+      border-radius: 18px;
+      padding: 24px 18px;
       text-align: center;
-      margin-bottom: 16px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      margin-bottom: 22px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
     }
+
     .badge {
       display: inline-block;
-      background: rgba(212, 175, 55, 0.14);
-      color: var(--gold);
-      border: 1px solid rgba(212, 175, 55, 0.3);
+      background: var(--badge-bg);
+      color: var(--badge-text);
       font-size: 12px;
       font-weight: 700;
       padding: 4px 12px;
       border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      font-size: 24px;
+      font-weight: 800;
       margin-bottom: 10px;
     }
-    h1 { font-size: 21px; font-weight: 800; margin-bottom: 8px; }
-    .desc { font-size: 13.5px; line-height: 1.7; color: var(--muted); }
-    .section-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--gold);
-      margin: 16px 4px 10px;
-      letter-spacing: 0.2px;
+
+    .hero p {
+      color: var(--muted);
+      font-size: 14px;
     }
-    .grid { display: flex; flex-direction: column; gap: 10px; }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 18px 4px 10px;
+    }
+
+    .grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
     .btn-card {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      text-decoration: none;
+      gap: 14px;
       background: var(--card);
-      border: 1px solid var(--card-border);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      text-decoration: none;
       color: var(--text);
-      padding: 14px 16px;
-      border-radius: 14px;
-      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      transition: background 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
     }
-    .btn-card:active { transform: scale(0.985); background: #192536; border-color: rgba(212, 175, 55, 0.45); }
-    .btn-right { display: flex; align-items: center; gap: 12px; }
+
+    .btn-card:hover {
+      background: var(--card-hover);
+      border-color: rgba(255, 255, 255, 0.18);
+      transform: translateY(-1px);
+    }
+
+    .btn-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
     .icon-box {
-      width: 40px; height: 40px; border-radius: 10px;
-      background: rgba(255, 255, 255, 0.05);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 18px; flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+      flex-shrink: 0;
     }
-    .btn-title { font-size: 15px; font-weight: 700; display: block; }
-    .btn-sub { font-size: 12px; color: var(--muted); display: block; margin-top: 2px; }
-    .arrow { color: var(--gold); font-size: 16px; font-weight: bold; }
-    .footer {
-      margin-top: 24px;
-      text-align: center;
-      font-size: 12px;
+
+    .btn-title {
+      display: block;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .btn-sub {
+      display: block;
+      font-size: 12.5px;
       color: var(--muted);
-      line-height: 1.7;
+      margin-top: 2px;
+    }
+
+    .arrow {
+      color: var(--muted);
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 26px;
+      padding-top: 12px;
     }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="hero">
-      <div class="badge">البوابة الرئيسية</div>
+      <span class="badge">البوابة الرئيسية</span>
       <h1>🏛️ صرح الإعلام الرقمي</h1>
-      <p class="desc">منصة إخبارية وتحليلية مستقلة وموضوعية؛ نضع الخبر في سياقه ونقدّم القراءات والمتابعات الميدانية والسياسية بوضوح ومهنية.</p>
+      <p>منصة إخبارية وتحليلية مستقلة وموضوعية؛ نضع الخبر في سياقه ونقدّم القراءات والمتابعات الميدانية والسياسية بوضوح ومهنية.</p>
     </div>
 
     <div class="section-title">قنوات النشر والتفاعل</div>
     <div class="grid">
-      <a class="btn-card" href="https://t.me/EL_Yemendz" target="_blank" rel="noopener">
+      <a class="btn-card" href="https://t.me/EL_Yemendz" target="_blank" rel="noopener noreferrer">
         <div class="btn-right">
           <div class="icon-box">📡</div>
           <div>
@@ -107,7 +174,7 @@
         <span class="arrow">←</span>
       </a>
 
-      <a class="btn-card" href="https://t.me/LEDCgroup" target="_blank" rel="noopener">
+      <a class="btn-card" href="https://t.me/LEDCgroup" target="_blank" rel="noopener noreferrer">
         <div class="btn-right">
           <div class="icon-box">💬</div>
           <div>
@@ -118,7 +185,7 @@
         <span class="arrow">←</span>
       </a>
 
-      <a class="btn-card" href="https://t.me/Musa1Adman_bot" target="_blank" rel="noopener">
+      <a class="btn-card" href="https://t.me/HJS_Contact_bot" target="_blank" rel="noopener noreferrer">
         <div class="btn-right">
           <div class="icon-box">✉️</div>
           <div>
@@ -132,7 +199,7 @@
 
     <div class="section-title">الحسابات الأخرى للمنصة</div>
     <div class="grid">
-      <a class="btn-card" href="https://x.com/EL_Yemendz" target="_blank" rel="noopener">
+      <a class="btn-card" href="https://x.com/EL_Yemendz" target="_blank" rel="noopener noreferrer">
         <div class="btn-right">
           <div class="icon-box">𝕏</div>
           <div>
@@ -142,16 +209,19 @@
         </div>
         <span class="arrow">←</span>
       </a>
-    </div>
-<a class="card" href="https://facebook.com/YOUR_PAGE" target="_blank" rel="noopener noreferrer">
-  <div>
-    <div class="card-title">صفحة فيسبوك</div>
-    <div class="card-sub">متابعة التغطيات والأخبار والمنشورات</div>
-  </div>
-  <div class="card-icon">f</div>
-</a>
 
-    
+      <a class="btn-card" href="https://www.facebook.com/share/1MD32D6hy9/" target="_blank" rel="noopener noreferrer">
+        <div class="btn-right">
+          <div class="icon-box">f</div>
+          <div>
+            <span class="btn-title">صفحة فيسبوك</span>
+            <span class="btn-sub">متابعة التغطيات والأخبار والمنشورات</span>
+          </div>
+        </div>
+        <span class="arrow">←</span>
+      </a>
+    </div>
+
     <div class="footer">
       صرح الإعلام الرقمي — مستقلون في الطرح، ملتزمون بالموضوعية.
     </div>
