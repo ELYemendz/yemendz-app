@@ -1,19 +1,12 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter
 from pydantic import BaseModel, Field
-from typing import Optional
 
-from app.sources import NewsSource
-from app.events import NewsEvent, EventUpdate
-from app.comparison import ComparisonRequest
-from app.editor import EditorialDraft
-from app.verification import (
-    VerificationRecord,
+from .verification import (
     VerificationStatus,
     Evidence,
     create_verification_record,
     format_verification,
 )
-
 
 router = APIRouter(prefix="/api/v1", tags=["Sarh Media"])
 
@@ -25,13 +18,6 @@ class VerificationInput(BaseModel):
     evidence: list[Evidence] = Field(default_factory=list)
     missing_information: list[str] = Field(default_factory=list)
     conflicting_information: list[str] = Field(default_factory=list)
-
-
-class EditorialReviewInput(BaseModel):
-    title: str
-    content: str
-    category: str = "خبر عادي"
-    sources: list[str] = Field(default_factory=list)
 
 
 @router.get("/status")
@@ -60,16 +46,16 @@ def create_verification(data: VerificationInput):
 
 @router.get("/verification/statuses")
 def verification_statuses():
+    labels = {
+        VerificationStatus.VERIFIED: "مدعوم بأدلة",
+        VerificationStatus.ATTRIBUTED: "تصريح أو ادعاء منسوب لمصدره",
+        VerificationStatus.UNVERIFIED: "لم يتسنَّ التحقق منه",
+        VerificationStatus.NEEDS_FOLLOWUP: "يحتاج إلى متابعة",
+    }
+
     return {
-        status.value: {
-            "label": {
-                VerificationStatus.VERIFIED: "مدعوم بأدلة",
-                VerificationStatus.ATTRIBUTED: "تصريح أو ادعاء منسوب لمصدره",
-                VerificationStatus.UNVERIFIED: "لم يتسنَّ التحقق منه",
-                VerificationStatus.NEEDS_FOLLOWUP: "يحتاج إلى متابعة",
-            }[status]
-        }
-        for status in VerificationStatus
+        status.value: {"label": label}
+        for status, label in labels.items()
     }
 
 
@@ -81,9 +67,8 @@ def editorial_rules():
             "نسبة التصريحات إلى مصادرها",
             "الفصل بين الادعاء والواقعة",
             "مقارنة الروايات بمعيار واحد",
-            "عدم اعتبار تكرار الخبر دليلاً على صحته",
             "إظهار المعلومات الناقصة والمتعارضة",
-            "عدم النشر دون اعتماد المستخدم",
+            "عدم النشر دون اعتماد المسؤول التحريري",
         ],
         "automatic_publishing": False,
     }
