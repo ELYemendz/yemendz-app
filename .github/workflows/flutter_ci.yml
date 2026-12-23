@@ -13,6 +13,7 @@ jobs:
         with:
           flutter-version: "3.27.0"
           channel: "stable"
+      - run: flutter create . --platforms=android
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter build apk --debug
