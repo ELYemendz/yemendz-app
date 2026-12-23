@@ -1,13 +1,15 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api import router as api_router
+
+
 app = FastAPI(
     title="صرح الإعلام الرقمي",
     description="منصة إعلامية مستقلة للرصد والتحرير والتوثيق الإخباري",
-    version="0.1.0"
+    version="0.2.0",
 )
 
-# السماح للتطبيق بالتواصل مع الخادم
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -22,8 +24,8 @@ def home():
     return {
         "project": "صرح الإعلام الرقمي",
         "identity": "هوية إعلامية مستقلة",
-        "message": "الخادم يعمل بنجاح",
-        "version": "0.1.0"
+        "message": "الخادم يعمل",
+        "version": "0.2.0",
     }
 
 
@@ -31,15 +33,8 @@ def home():
 def health():
     return {
         "status": "ok",
-        "service": "sarh-media-backend"
+        "service": "sarh-media-backend",
     }
 
 
-@app.get("/api/v1/status")
-def api_status():
-    return {
-        "project": "صرح الإعلام الرقمي",
-        "server": "online",
-        "monitoring": "not_configured",
-        "publishing": "requires_admin_approval"
-    }
+app.include_router(api_router)
