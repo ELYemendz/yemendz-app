@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 void main() {
   runApp(const SarhMediaApp());
@@ -16,9 +17,15 @@ class SarhMediaApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'صرح الإعلام الرقمي',
+      locale: const Locale('ar'),
+      supportedLocales: const [Locale('ar')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       theme: ThemeData(
         useMaterial3: true,
-        fontFamily: 'Arial',
         scaffoldBackgroundColor: cream,
         colorScheme: ColorScheme.fromSeed(
           seedColor: navy,
@@ -39,6 +46,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   int selectedIndex = 0;
+  String? activeSectionFilter;
 
   final titles = [
     'الرئيسية',
@@ -47,25 +55,34 @@ class _HomePageState extends State<HomePage> {
     'الأرشيف',
   ];
 
+  void _openSection(String sectionTitle) {
+    setState(() {
+      activeSectionFilter = sectionTitle;
+      selectedIndex = 2; // الانتقال إلى تبويب الأقسام
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(
-          backgroundColor: navy,
-          foregroundColor: Colors.white,
-          title: const Text(
-            'صرح الإعلام الرقمي',
-            style: TextStyle(fontWeight: FontWeight.bold),
-          ),
-          centerTitle: true,
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: navy,
+        foregroundColor: Colors.white,
+        title: Text(
+          selectedIndex == 0 ? 'صرح الإعلام الرقمي' : titles[selectedIndex],
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
-        body: selectedIndex == 0
-            ? const MainContent()
-            : Center(
+        centerTitle: true,
+      ),
+      body: selectedIndex == 0
+          ? MainContent(onSectionTap: _openSection)
+          : Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
                 child: Text(
-                  titles[selectedIndex],
+                  activeSectionFilter != null && selectedIndex == 2
+                      ? 'قسم: $activeSectionFilter'
+                      : titles[selectedIndex],
                   style: const TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
@@ -73,40 +90,49 @@ class _HomePageState extends State<HomePage> {
                   ),
                 ),
               ),
-        bottomNavigationBar: NavigationBar(
-          backgroundColor: Colors.white,
-          selectedIndex: selectedIndex,
-          onDestinationSelected: (index) {
-            setState(() {
-              selectedIndex = index;
-            });
-          },
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              label: 'الرئيسية',
             ),
-            NavigationDestination(
-              icon: Icon(Icons.bolt),
-              label: 'العاجل',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.category_outlined),
-              label: 'الأقسام',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.archive_outlined),
-              label: 'الأرشيف',
-            ),
-          ],
-        ),
+      bottomNavigationBar: NavigationBar(
+        backgroundColor: Colors.white,
+        selectedIndex: selectedIndex,
+        onDestinationSelected: (index) {
+          setState(() {
+            selectedIndex = index;
+            if (index != 2) {
+              activeSectionFilter = null;
+            }
+          });
+        },
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home, color: navy),
+            label: 'الرئيسية',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.bolt_outlined),
+            selectedIcon: Icon(Icons.bolt, color: navy),
+            label: 'العاجل',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.category_outlined),
+            selectedIcon: Icon(Icons.category, color: navy),
+            label: 'الأقسام',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.archive_outlined),
+            selectedIcon: Icon(Icons.archive, color: navy),
+            label: 'الأرشيف',
+          ),
+        ],
       ),
     );
   }
 }
 
 class MainContent extends StatelessWidget {
-  const MainContent({super.key});
+  final ValueChanged<String> onSectionTap;
+
+  const MainContent({super.key, required this.onSectionTap});
 
   @override
   Widget build(BuildContext context) {
@@ -151,25 +177,29 @@ class MainContent extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        const SectionTile(
+        SectionTile(
           icon: Icons.public,
           title: 'اليمن',
           subtitle: 'متابعة الأحداث والتطورات اليمنية',
+          onTap: () => onSectionTap('اليمن'),
         ),
-        const SectionTile(
+        SectionTile(
           icon: Icons.language,
           title: 'العالم العربي',
           subtitle: 'الأخبار والتطورات الإقليمية',
+          onTap: () => onSectionTap('العالم العربي'),
         ),
-        const SectionTile(
+        SectionTile(
           icon: Icons.public_outlined,
           title: 'العالم',
           subtitle: 'أبرز الأحداث الدولية',
+          onTap: () => onSectionTap('العالم'),
         ),
-        const SectionTile(
+        SectionTile(
           icon: Icons.analytics_outlined,
           title: 'التحليلات والقراءات',
           subtitle: 'متابعة ومقارنة الروايات',
+          onTap: () => onSectionTap('التحليلات والقراءات'),
         ),
         const SizedBox(height: 20),
         const Text(
@@ -199,12 +229,14 @@ class SectionTile extends StatelessWidget {
   final IconData icon;
   final String title;
   final String subtitle;
+  final VoidCallback onTap;
 
   const SectionTile({
     super.key,
     required this.icon,
     required this.title,
     required this.subtitle,
+    required this.onTap,
   });
 
   @override
@@ -212,6 +244,7 @@ class SectionTile extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
       child: ListTile(
+        onTap: onTap,
         leading: Icon(icon, color: gold, size: 30),
         title: Text(
           title,
@@ -221,7 +254,7 @@ class SectionTile extends StatelessWidget {
           ),
         ),
         subtitle: Text(subtitle),
-        trailing: const Icon(Icons.arrow_back_ios_new, size: 16),
+        trailing: const Icon(Icons.arrow_forward_ios, size: 16),
       ),
     );
   }
