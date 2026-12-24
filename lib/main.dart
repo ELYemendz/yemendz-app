@@ -128,20 +128,25 @@ List<NewsItem> parseFeed(String xml, Source source) {
 }
 
 Future<List<NewsItem>> fetchSource(Source source) async {
-  final client = HttpClient()..connectionTimeout = const Duration(seconds: 15);
-  try {
-    final request = await client.getUrl(Uri.parse(source.url));
-    request.headers.set('User-Agent', 'Mozilla/5.0 (Android) SarhDigitalMedia');
-    final response = await request.close().timeout(const Duration(seconds: 20));
-    final body = await response.transform(utf8.decoder).join();
-    return parseFeed(body, source);
-  } catch (_) {
-    return <NewsItem>[];
-  } finally {
-    client.close(force: true);
+  for (var attempt = 0; attempt < 2; attempt++) {
+    final client = HttpClient()..connectionTimeout = const Duration(seconds: 12);
+    try {
+      final request = await client.getUrl(Uri.parse(source.url));
+      request.headers.set('User-Agent', 'Mozilla/5.0 (Android) SarhDigitalMedia');
+      request.headers.set('Accept', 'application/rss+xml, application/xml, text/xml, */*');
+      final response = await request.close().timeout(const Duration(seconds: 18));
+      final body = await response.transform(utf8.decoder).join()
+          .timeout(const Duration(seconds: 18));
+      final parsed = parseFeed(body, source);
+      if (parsed.isNotEmpty) return parsed;
+    } catch (_) {
+    } finally {
+      client.close(force: true);
+    }
+    await Future.delayed(const Duration(seconds: 1));
   }
+  return <NewsItem>[];
 }
-
 
 Future<List<NewsItem>> fetchPublished() async {
   final client = HttpClient()..connectionTimeout = const Duration(seconds: 15);
@@ -259,21 +264,58 @@ class _HomePageState extends State<HomePage> {
     load();
   }
 
+  Future<List<NewsItem>> loadCache() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString('newsCache') ?? '';
+      if (raw.isEmpty) return <NewsItem>[];
+      final list = jsonDecode(raw) as List;
+      return list.map((e) {
+        final m = e as Map<String, dynamic>;
+        return NewsItem(m['title']?.toString() ?? '', m['desc']?.toString() ?? '',
+            m['link']?.toString() ?? '', m['source']?.toString() ?? '',
+            m['category']?.toString() ?? '', m['country']?.toString() ?? '',
+            DateTime.tryParse(m['date']?.toString() ?? ''), m['image']?.toString() ?? '');
+      }).where((i) => i.title.isNotEmpty).toList();
+    } catch (_) { return <NewsItem>[]; }
+  }
+  Future<void> saveCache(List<NewsItem> list) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('newsCache', jsonEncode(list.take(80).map((i) => {
+        'title': i.title, 'desc': i.desc, 'link': i.link, 'source': i.source,
+        'category': i.category, 'country': i.country,
+        'date': i.date?.toIso8601String() ?? '', 'image': i.image,
+      }).toList()));
+    } catch (_) {}
+  }
   Future<void> load() async {
-    setState(() => loading = true);
+    final cached = await loadCache();
+    if (!mounted) return;
+    setState(() { if (cached.isNotEmpty) items = cached; loading = cached.isEmpty; });
     final published = await fetchPublished();
-    final results = await Future.wait(sources.map(fetchSource));
+    final results = <List<NewsItem>>[];
+    for (var i = 0; i < sources.length; i += 3) {
+      final batch = sources.skip(i).take(3);
+      results.addAll(await Future.wait(batch.map(fetchSource)));
+      if (!mounted) return;
+    }
     final seen = <String>{};
     final all = <NewsItem>[];
     for (final list in [published, ...results]) {
       for (final item in list) {
         final norm = item.title.replaceAll(RegExp(r'[^\u0600-\u06FF0-9]'), '');
-        if (seen.add(norm)) all.add(item);
+        if (norm.isNotEmpty && seen.add(norm)) all.add(item);
       }
     }
     all.sort((a, b) => (b.date ?? DateTime(2000)).compareTo(a.date ?? DateTime(2000)));
     if (!mounted) return;
-    setState(() { items = all; loading = false; });
+    if (all.isNotEmpty) {
+      setState(() { items = all; loading = false; });
+      saveCache(all);
+    } else {
+      setState(() => loading = false);
+    }
   }
 
   List<NewsItem> filtered(String? cat) {
@@ -393,6 +435,10 @@ class _HomePageState extends State<HomePage> {
             Text(emptyText, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, height: 1.6)),
             const SizedBox(height: 12),
             ElevatedButton(onPressed: load, child: const Text('تحديث')),
+            if (query.isNotEmpty || sourceFilter != null || countryFilter != null)
+              TextButton(
+                onPressed: () => setState(() { query = ''; sourceFilter = null; countryFilter = null; }),
+                child: const Text('مسح البحث والفلاتر', style: TextStyle(color: gold))),
           ],
         ),
       );
