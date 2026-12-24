@@ -683,6 +683,9 @@ class _AdminPageState extends State<AdminPage> {
   final botToken = TextEditingController();
   String status = '';
   bool busy = false;
+  List<dynamic> myNews = <dynamic>[];
+  String? publishedSha;
+  int? editingIndex;
   @override void initState() { super.initState(); loadTokens(); }
   Future<void> loadTokens() async {
     final prefs = await SharedPreferences.getInstance();
@@ -690,6 +693,90 @@ class _AdminPageState extends State<AdminPage> {
     setState(() {
       githubToken.text = prefs.getString('githubToken') ?? '';
       botToken.text = prefs.getString('botToken') ?? '';
+    });
+    if (githubToken.text.trim().isNotEmpty) loadMine();
+  }
+  static const publishedApi =
+      'https://api.github.com/repos/ELYemendz/yemendz-app/contents/published.json';
+  Future<bool> loadMine() async {
+    if (githubToken.text.trim().isEmpty) return false;
+    final client = HttpClient();
+    try {
+      final req = await client.getUrl(Uri.parse(publishedApi));
+      req.headers.set('Authorization', 'Bearer ${githubToken.text.trim()}');
+      req.headers.set('Accept', 'application/vnd.github+json');
+      req.headers.set('User-Agent', 'SarhDigitalMedia');
+      final res = await req.close();
+      final body = await res.transform(utf8.decoder).join();
+      if (res.statusCode != 200) return false;
+      final data = jsonDecode(body) as Map<String, dynamic>;
+      publishedSha = data['sha']?.toString();
+      final content = (data['content']?.toString() ?? '').replaceAll('\n', '');
+      final list = content.isEmpty ? <dynamic>[] : jsonDecode(utf8.decode(base64Decode(content))) as List;
+      if (!mounted) return true;
+      setState(() => myNews = list);
+      return true;
+    } catch (_) { return false; } finally { client.close(force: true); }
+  }
+  Future<bool> saveList(List<dynamic> list, String message) async {
+    final client = HttpClient();
+    try {
+      final req = await client.putUrl(Uri.parse(publishedApi));
+      req.headers.set('Authorization', 'Bearer ${githubToken.text.trim()}');
+      req.headers.set('Accept', 'application/vnd.github+json');
+      req.headers.set('User-Agent', 'SarhDigitalMedia');
+      req.headers.contentType = ContentType.json;
+      req.write(jsonEncode({'message': message,
+        'content': base64Encode(utf8.encode(jsonEncode(list))),
+        if (publishedSha != null) 'sha': publishedSha}));
+      final res = await req.close();
+      final body = await res.transform(utf8.decoder).join();
+      if (res.statusCode != 200 && res.statusCode != 201) return false;
+      try {
+        final data = jsonDecode(body) as Map<String, dynamic>;
+        publishedSha = (data['content'] as Map<String, dynamic>?)?['sha']?.toString() ?? publishedSha;
+      } catch (_) {}
+      return true;
+    } catch (_) { return false; } finally { client.close(force: true); }
+  }
+  Future<void> deleteMine(int index) async {
+    final item = myNews[index] as Map<String, dynamic>;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (_) => Directionality(textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          backgroundColor: panel,
+          title: const Text('مسح الخبر؟', style: TextStyle(color: cream)),
+          content: Text(item['title']?.toString() ?? '',
+              style: const TextStyle(color: muted, height: 1.6)),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false),
+                child: const Text('إلغاء')),
+            TextButton(onPressed: () => Navigator.pop(context, true),
+                child: const Text('امسح', style: TextStyle(color: Colors.redAccent))),
+          ],
+        )),
+    );
+    if (ok != true) return;
+    setState(() { busy = true; status = 'جاري المسح...'; });
+    final loaded = await loadMine();
+    var done = false;
+    if (loaded && index < myNews.length) {
+      final list = List<dynamic>.from(myNews)..removeAt(index);
+      done = await saveList(list, 'مسح خبر من التطبيق');
+      if (done) setState(() { myNews = list; editingIndex = null; });
+    }
+    setState(() { busy = false; status = done ? 'تم مسح الخبر من التطبيق' : 'فشل المسح، تأكد من رمز GitHub'; });
+  }
+  void editMine(int index) {
+    final item = myNews[index] as Map<String, dynamic>;
+    setState(() {
+      editingIndex = index;
+      country.text = item['country']?.toString() ?? 'اليمن';
+      source.text = item['source']?.toString() ?? 'صرح الإعلام الرقمي';
+      title.text = item['title']?.toString() ?? '';
+      desc.text = item['desc']?.toString() ?? '';
+      status = 'أنت تعدل خبر منشور، عدل فوق واضغط التطبيق فقط لحفظ التعديل';
     });
   }
   Future<void> saveTokens() async {
@@ -701,37 +788,19 @@ class _AdminPageState extends State<AdminPage> {
       '${desc.text.trim().isEmpty ? '' : '\n\n${desc.text.trim()}'}';
 
   Future<bool> publishApp() async {
-    const api = 'https://api.github.com/repos/ELYemendz/yemendz-app/contents/published.json';
-    final client = HttpClient();
-    try {
-      var list = <dynamic>[]; String? sha;
-      final getReq = await client.getUrl(Uri.parse(api));
-      getReq.headers.set('Authorization', 'Bearer ${githubToken.text.trim()}');
-      getReq.headers.set('Accept', 'application/vnd.github+json');
-      getReq.headers.set('User-Agent', 'SarhDigitalMedia');
-      final getRes = await getReq.close();
-      final getBody = await getRes.transform(utf8.decoder).join();
-      if (getRes.statusCode == 200) {
-        final data = jsonDecode(getBody) as Map<String, dynamic>;
-        sha = data['sha']?.toString();
-        final content = (data['content']?.toString() ?? '').replaceAll('\n', '');
-        if (content.isNotEmpty) list = jsonDecode(utf8.decode(base64Decode(content))) as List;
-      }
-      list.insert(0, {'country': country.text.trim(), 'source': source.text.trim(),
-        'title': title.text.trim(), 'desc': desc.text.trim(), 'link': '', 'image': '',
-        'category': country.text.trim() == 'اليمن' ? 'اليمن' : 'العالم العربي',
-        'date': DateTime.now().toUtc().toIso8601String()});
-      final putReq = await client.putUrl(Uri.parse(api));
-      putReq.headers.set('Authorization', 'Bearer ${githubToken.text.trim()}');
-      putReq.headers.set('Accept', 'application/vnd.github+json');
-      putReq.headers.set('User-Agent', 'SarhDigitalMedia');
-      putReq.headers.contentType = ContentType.json;
-      putReq.write(jsonEncode({'message': 'نشر خبر من التطبيق',
-        'content': base64Encode(utf8.encode(jsonEncode(list))), if (sha != null) 'sha': sha}));
-      final putRes = await putReq.close();
-      await putRes.transform(utf8.decoder).join();
-      return putRes.statusCode == 200 || putRes.statusCode == 201;
-    } catch (_) { return false; } finally { client.close(force: true); }
+    if (!await loadMine()) return false;
+    final list = List<dynamic>.from(myNews);
+    final old = (editingIndex != null && editingIndex! < list.length)
+        ? list[editingIndex!] as Map<String, dynamic> : null;
+    final item = {'country': country.text.trim(), 'source': source.text.trim(),
+      'title': title.text.trim(), 'desc': desc.text.trim(),
+      'link': old?['link']?.toString() ?? '', 'image': old?['image']?.toString() ?? '',
+      'category': country.text.trim() == 'اليمن' ? 'اليمن' : 'العالم العربي',
+      'date': old?['date']?.toString() ?? DateTime.now().toUtc().toIso8601String()};
+    if (old != null) { list[editingIndex!] = item; } else { list.insert(0, item); }
+    final done = await saveList(list, old != null ? 'تعديل خبر من التطبيق' : 'نشر خبر من التطبيق');
+    if (done && mounted) setState(() { myNews = list; editingIndex = null; });
+    return done;
   }
 
   Future<bool> publishChannel() async {
@@ -750,12 +819,13 @@ class _AdminPageState extends State<AdminPage> {
   Future<void> run(bool app, bool channel) async {
     if (title.text.trim().isEmpty) { setState(() => status = 'اكتب متن الخبر أولاً'); return; }
     if (app && githubToken.text.trim().isEmpty) { setState(() => status = 'الصق رمز GitHub للنشر في التطبيق'); return; }
-    if (channel && botToken.text.trim().isEmpty) { setState(() => status = 'الصق رمز البوت للنشر في القناة'); return; }
+    final toChannel = channel && editingIndex == null;
+    if (toChannel && botToken.text.trim().isEmpty) { setState(() => status = 'الصق رمز البوت للنشر في القناة'); return; }
         await saveTokens();
 setState(() { busy = true; status = 'جاري النشر...'; });
     final results = <String>[];
-    if (app) results.add(await publishApp() ? 'التطبيق: تم النشر' : 'التطبيق: فشل، تأكد من رمز GitHub');
-    if (channel) results.add(await publishChannel() ? 'القناة: تم النشر' : 'القناة: فشل، تأكد أن البوت مشرف في القناة');
+    if (app) results.add(await publishApp() ? 'التطبيق: تم الحفظ' : 'التطبيق: فشل، تأكد من رمز GitHub');
+    if (toChannel) results.add(await publishChannel() ? 'القناة: تم النشر' : 'القناة: فشل، تأكد أن البوت مشرف في القناة');
     setState(() { busy = false; status = results.join('\n'); });
   }
 
@@ -808,7 +878,50 @@ setState(() { busy = true; status = 'جاري النشر...'; });
             setState(() { githubToken.clear(); botToken.clear(); status = 'تم مسح الرموز من الجوال'; });
           }),
         const SizedBox(height: 6),
-        Text(status, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: cream, height: 1.6)),
+        Text(status, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: gold, height: 1.6)),
+        if (editingIndex != null)
+          TextButton.icon(icon: const Icon(Icons.close, color: muted),
+            label: const Text('إلغاء التعديل', style: TextStyle(color: muted)),
+            onPressed: () => setState(() { editingIndex = null; title.clear(); desc.clear(); status = ''; })),
+        const SizedBox(height: 20),
+        const Divider(color: goldDark),
+        Row(children: [
+          const Text('أخباري المنشورة', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: cream)),
+          const Spacer(),
+          IconButton(icon: const Icon(Icons.refresh, color: gold),
+              onPressed: busy ? null : () async {
+                final ok = await loadMine();
+                setState(() => status = ok ? '' : 'ما قدرت أجيب أخبارك، تأكد من رمز GitHub');
+              }),
+        ]),
+        const Text('ذي أخبارك أنت في التطبيق، تقدر تعدلها وتمسحها. أخبار المصادر ما تنمسح لأنها من المصدر نفسه.',
+            style: TextStyle(color: muted, height: 1.6)),
+        const SizedBox(height: 12),
+        if (myNews.isEmpty)
+          const Text('ما في أخبار منشورة منك، أو اضغط التحديث فوق بعد ما تلصق رمز GitHub.',
+              style: TextStyle(color: muted, height: 1.6))
+        else
+          ...myNews.asMap().entries.map((e) {
+            final item = e.value as Map<String, dynamic>;
+            return Card(
+              color: panel, elevation: 0,
+              margin: const EdgeInsets.only(bottom: 10),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16),
+                  side: const BorderSide(color: goldDark, width: 0.7)),
+              child: ListTile(
+                title: Text(item['title']?.toString() ?? '',
+                    style: const TextStyle(color: cream, fontWeight: FontWeight.bold, height: 1.5)),
+                subtitle: Text('${item['country'] ?? ''}: ${item['source'] ?? ''}',
+                    style: const TextStyle(color: gold)),
+                trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                  IconButton(icon: const Icon(Icons.edit, color: gold),
+                      onPressed: busy ? null : () => editMine(e.key)),
+                  IconButton(icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
+                      onPressed: busy ? null : () => deleteMine(e.key)),
+                ]),
+              ),
+            );
+          }),
       ]),
     );
   }
