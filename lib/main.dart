@@ -4,10 +4,15 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 const navy = Color(0xFF062B4F);
 const cream = Color(0xFFF7EFD8);
 const gold = Color(0xFFC49A3C);
+const goldDark = Color(0xFF8A6D2F);
+const deep = Color(0xFF04101F);
+const panel = Color(0xFF0A2342);
+const muted = Color(0xFFB8C4D6);
 const channelName = 'اليمن عربي | Yemen RB';
 const channelHandle = '@ALYemenRB';
 const channelLink = 'https://t.me/ALYemenRB';
@@ -175,9 +180,20 @@ class SarhApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'صرح الإعلام الرقمي',
       theme: ThemeData(
-        scaffoldBackgroundColor: cream,
-        colorScheme: ColorScheme.fromSeed(seedColor: navy),
+        brightness: Brightness.dark,
+        scaffoldBackgroundColor: deep,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: navy, brightness: Brightness.dark,
+          primary: gold, surface: panel),
         useMaterial3: true,
+        chipTheme: const ChipThemeData(
+          backgroundColor: panel,
+          selectedColor: gold,
+          labelStyle: TextStyle(color: cream, fontWeight: FontWeight.bold),
+          secondaryLabelStyle: TextStyle(color: deep, fontWeight: FontWeight.bold),
+          side: BorderSide(color: goldDark, width: 0.7),
+          showCheckmark: false,
+        ),
       ),
       home: const Directionality(textDirection: TextDirection.rtl, child: HomePage()),
     );
@@ -208,7 +224,10 @@ class _NewsTickerState extends State<NewsTicker> {
   @override Widget build(BuildContext context) {
     if (widget.items.isEmpty) return const SizedBox.shrink();
     final text = widget.items.take(15).map((i) => '${i.country}: ${i.title}').join('   •   ');
-    return Container(height: 44, decoration: BoxDecoration(color: navy, borderRadius: BorderRadius.circular(12)),
+    return Container(height: 46, decoration: BoxDecoration(
+        gradient: const LinearGradient(colors: [Color(0xFF0B2E57), deep]),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: goldDark, width: 0.8)),
       child: Row(children: [
         const Padding(padding: EdgeInsets.symmetric(horizontal: 10), child: Icon(Icons.bolt, color: gold)),
         Expanded(child: SingleChildScrollView(controller: controller, scrollDirection: Axis.horizontal,
@@ -277,15 +296,17 @@ class _HomePageState extends State<HomePage> {
 
   Widget sectionCard(String title, String subtitle, IconData icon) {
     return Card(
-      color: Colors.white,
-      elevation: 1,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      color: panel,
+      elevation: 0,
+      margin: const EdgeInsets.only(bottom: 10),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18),
+          side: const BorderSide(color: goldDark, width: 0.7)),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         leading: Icon(icon, color: gold, size: 34),
-        title: Text(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: navy)),
-        subtitle: Text(subtitle, style: const TextStyle(fontSize: 15)),
-        trailing: const Icon(Icons.chevron_left, color: navy),
+        title: Text(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: cream)),
+        subtitle: Text(subtitle, style: const TextStyle(fontSize: 15, color: muted)),
+        trailing: const Icon(Icons.chevron_left, color: gold),
         onTap: () => openCategory(title),
       ),
     );
@@ -294,12 +315,13 @@ class _HomePageState extends State<HomePage> {
   Widget newsCard(NewsItem item) {
     final isSaved = saved.contains(item.key);
     return Card(
-      color: Colors.white,
-      elevation: 1,
-      margin: const EdgeInsets.only(bottom: 12),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      color: panel,
+      elevation: 0,
+      margin: const EdgeInsets.only(bottom: 14),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: goldDark, width: 0.7)),
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         onTap: () => Navigator.push(context, MaterialPageRoute(
           builder: (_) => Directionality(textDirection: TextDirection.rtl, child: DetailPage(item: item)))),
         child: Padding(
@@ -309,26 +331,35 @@ class _HomePageState extends State<HomePage> {
             children: [
               if (item.image.isNotEmpty) ...[
                 ClipRRect(borderRadius: BorderRadius.circular(12),
-                  child: Image.network(item.image, height: 180, width: double.infinity, fit: BoxFit.cover,
+                  child: Image.network(item.image, height: 190, width: double.infinity, fit: BoxFit.cover,
                       errorBuilder: (_, __, ___) => const SizedBox.shrink())),
                 const SizedBox(height: 10),
               ],
-              Text('${item.country}: ${item.source}',
-                  style: const TextStyle(color: gold, fontWeight: FontWeight.bold, fontSize: 14)),
-              const SizedBox(height: 6),
+              Align(
+                alignment: Alignment.centerRight,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(color: const Color(0xFF122E52),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: goldDark, width: 0.7)),
+                  child: Text('${item.country}: ${item.source}',
+                      style: const TextStyle(color: gold, fontWeight: FontWeight.bold, fontSize: 13)),
+                ),
+              ),
+              const SizedBox(height: 10),
               Text(item.title,
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: navy, height: 1.5)),
+                  style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: cream, height: 1.55)),
               if (item.desc.isNotEmpty) ...[
                 const SizedBox(height: 6),
                 Text(item.desc, maxLines: 2, overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 15, height: 1.5)),
+                    style: const TextStyle(fontSize: 15, height: 1.55, color: muted)),
               ],
               const SizedBox(height: 8),
               Row(
                 children: [
-                  Text(timeAgo(item.date), style: const TextStyle(color: Colors.grey, fontSize: 13)),
+                  Text(timeAgo(item.date), style: const TextStyle(color: muted, fontSize: 13)),
                   const Spacer(),
-                  IconButton(icon: const Icon(Icons.share, color: navy),
+                  IconButton(icon: const Icon(Icons.share, color: cream),
                     onPressed: () async {
                       await Clipboard.setData(ClipboardData(text: '${item.country}: ${item.source}: ${item.title}'));
                       if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(
@@ -351,7 +382,7 @@ class _HomePageState extends State<HomePage> {
     if (loading) {
       return const Padding(
         padding: EdgeInsets.all(40),
-        child: Center(child: CircularProgressIndicator(color: navy)),
+        child: Center(child: CircularProgressIndicator(color: cream)),
       );
     }
     if (list.isEmpty) {
@@ -375,14 +406,20 @@ class _HomePageState extends State<HomePage> {
       children: [
         Container(
           padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(color: navy, borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: gold, width: 1.5)),
+          decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                  colors: [Color(0xFF0E3566), Color(0xFF04101F)],
+                  begin: Alignment.topRight, end: Alignment.bottomLeft),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: gold, width: 1.2)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text('صرح الإعلام الرقمي',
-                  style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 4),
+                  style: TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 8),
+              Container(width: 56, height: 3, color: gold),
+              const SizedBox(height: 8),
               const Text(channelName,
                   style: TextStyle(color: gold, fontSize: 17, fontWeight: FontWeight.bold)),
               const SizedBox(height: 12),
@@ -410,11 +447,16 @@ class _HomePageState extends State<HomePage> {
         const SizedBox(height: 14),
         TextField(
           onChanged: (v) => setState(() => query = v.trim()),
+          style: const TextStyle(color: cream),
           decoration: InputDecoration(
             hintText: 'ابحث في الأخبار...',
-            prefixIcon: const Icon(Icons.search, color: navy),
-            filled: true, fillColor: Colors.white,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+            hintStyle: const TextStyle(color: muted),
+            prefixIcon: const Icon(Icons.search, color: gold),
+            filled: true, fillColor: panel,
+            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16),
+                borderSide: const BorderSide(color: goldDark, width: 0.7)),
+            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16),
+                borderSide: const BorderSide(color: gold, width: 1.2)),
           ),
         ),
         const SizedBox(height: 10),
@@ -438,7 +480,7 @@ class _HomePageState extends State<HomePage> {
         ])),
         const SizedBox(height: 20),
         const Text('الأقسام الرئيسية',
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: navy)),
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: cream)),
         const SizedBox(height: 10),
         sectionCard('اليمن', 'متابعة الأحداث والتطورات اليمنية', Icons.public),
         sectionCard('العالم العربي', 'الأخبار والتطورات الإقليمية', Icons.language),
@@ -448,9 +490,9 @@ class _HomePageState extends State<HomePage> {
         Row(
           children: [
             const Text('آخر الأخبار',
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: navy)),
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: cream)),
             const Spacer(),
-            IconButton(icon: const Icon(Icons.refresh, color: navy), onPressed: load),
+            IconButton(icon: const Icon(Icons.refresh, color: gold), onPressed: load),
           ],
         ),
         const SizedBox(height: 8),
@@ -463,7 +505,7 @@ class _HomePageState extends State<HomePage> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text(title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: navy)),
+        Text(title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: cream)),
         const SizedBox(height: 12),
         newsList(list, emptyText),
       ],
@@ -481,10 +523,10 @@ class _HomePageState extends State<HomePage> {
     };
     return ListView(padding: const EdgeInsets.all(16), children: [
       Row(children: [
-        const Text('حصاد اليوم', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: navy)),
+        const Text('حصاد اليوم', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: cream)),
         const Spacer(),
         ElevatedButton.icon(
-          style: ElevatedButton.styleFrom(backgroundColor: navy, foregroundColor: Colors.white),
+          style: ElevatedButton.styleFrom(backgroundColor: gold, foregroundColor: deep),
           icon: const Icon(Icons.copy), label: const Text('نسخ الحصاد'),
           onPressed: () async {
             final buf = StringBuffer()..writeln('حصاد الأخبار | ${now.day}/${now.month}/${now.year}');
@@ -502,7 +544,7 @@ class _HomePageState extends State<HomePage> {
           }),
       ]),
       const SizedBox(height: 12),
-      if (loading) const Center(child: CircularProgressIndicator(color: navy))
+      if (loading) const Center(child: CircularProgressIndicator(color: cream))
       else ...groups.entries.where((e) => e.value.isNotEmpty).expand((e) => [
         Padding(padding: const EdgeInsets.only(top: 14, bottom: 8),
           child: Text(e.key, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: gold))),
@@ -528,7 +570,7 @@ class _HomePageState extends State<HomePage> {
     }
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: navy,
+        backgroundColor: deep,
         title: const Text('صرح الإعلام الرقمي',
             style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 22)),
         centerTitle: true,
@@ -543,6 +585,8 @@ class _HomePageState extends State<HomePage> {
       ),
       body: RefreshIndicator(onRefresh: load, child: body),
       bottomNavigationBar: NavigationBar(
+        backgroundColor: deep,
+        indicatorColor: gold,
         selectedIndex: tab,
         onDestinationSelected: (i) => setState(() {
           tab = i;
@@ -574,20 +618,26 @@ class DetailPage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          if (item.image.isNotEmpty) ...[
+            ClipRRect(borderRadius: BorderRadius.circular(18),
+              child: Image.network(item.image, height: 220, width: double.infinity, fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => const SizedBox.shrink())),
+            const SizedBox(height: 16),
+          ],
           Text('${item.country}: ${item.source}',
               style: const TextStyle(color: gold, fontWeight: FontWeight.bold, fontSize: 15)),
           const SizedBox(height: 8),
           Text(item.title,
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: navy, height: 1.6)),
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: cream, height: 1.6)),
           const SizedBox(height: 8),
-          Text(timeAgo(item.date), style: const TextStyle(color: Colors.grey)),
+          Text(timeAgo(item.date), style: const TextStyle(color: muted)),
           if (item.desc.isNotEmpty) ...[
             const SizedBox(height: 16),
-            Text(item.desc, style: const TextStyle(fontSize: 17, height: 1.8)),
+            Text(item.desc, style: const TextStyle(fontSize: 17, height: 1.8, color: cream)),
           ],
           const SizedBox(height: 24),
           ElevatedButton.icon(
-            style: ElevatedButton.styleFrom(backgroundColor: navy, foregroundColor: Colors.white),
+            style: ElevatedButton.styleFrom(backgroundColor: gold, foregroundColor: deep),
             icon: const Icon(Icons.copy),
             label: const Text('نسخ الخبر'),
             onPressed: () async {
@@ -599,10 +649,19 @@ class DetailPage extends StatelessWidget {
             },
           ),
           if (item.link.isNotEmpty) ...[
-            const SizedBox(height: 16),
-            const Text('رابط المصدر', style: TextStyle(fontWeight: FontWeight.bold, color: navy)),
-            const SizedBox(height: 6),
-            SelectableText(item.link, style: const TextStyle(fontSize: 13, color: Colors.blue)),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(foregroundColor: gold,
+                  side: const BorderSide(color: goldDark)),
+              icon: const Icon(Icons.link),
+              label: const Text('نسخ رابط المصدر'),
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: item.link));
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('تم نسخ رابط المصدر')));}
+              },
+            ),
           ],
         ],
       ),
@@ -624,6 +683,20 @@ class _AdminPageState extends State<AdminPage> {
   final botToken = TextEditingController();
   String status = '';
   bool busy = false;
+  @override void initState() { super.initState(); loadTokens(); }
+  Future<void> loadTokens() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      githubToken.text = prefs.getString('githubToken') ?? '';
+      botToken.text = prefs.getString('botToken') ?? '';
+    });
+  }
+  Future<void> saveTokens() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('githubToken', githubToken.text.trim());
+    await prefs.setString('botToken', botToken.text.trim());
+  }
   String get newsText => '${country.text.trim()}: ${source.text.trim()}: ${title.text.trim()}'
       '${desc.text.trim().isEmpty ? '' : '\n\n${desc.text.trim()}'}';
 
@@ -678,7 +751,8 @@ class _AdminPageState extends State<AdminPage> {
     if (title.text.trim().isEmpty) { setState(() => status = 'اكتب متن الخبر أولاً'); return; }
     if (app && githubToken.text.trim().isEmpty) { setState(() => status = 'الصق رمز GitHub للنشر في التطبيق'); return; }
     if (channel && botToken.text.trim().isEmpty) { setState(() => status = 'الصق رمز البوت للنشر في القناة'); return; }
-    setState(() { busy = true; status = 'جاري النشر...'; });
+        await saveTokens();
+setState(() { busy = true; status = 'جاري النشر...'; });
     final results = <String>[];
     if (app) results.add(await publishApp() ? 'التطبيق: تم النشر' : 'التطبيق: فشل، تأكد من رمز GitHub');
     if (channel) results.add(await publishChannel() ? 'القناة: تم النشر' : 'القناة: فشل، تأكد أن البوت مشرف في القناة');
@@ -688,16 +762,22 @@ class _AdminPageState extends State<AdminPage> {
   Widget field(TextEditingController c, String label, {int lines = 1, bool obscure = false}) {
     return Padding(padding: const EdgeInsets.only(bottom: 12),
       child: TextField(controller: c, maxLines: lines, obscureText: obscure,
-        decoration: InputDecoration(labelText: label, filled: true, fillColor: Colors.white,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)))));
+        style: const TextStyle(color: cream),
+        decoration: InputDecoration(labelText: label,
+          labelStyle: const TextStyle(color: muted),
+          filled: true, fillColor: panel,
+          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14),
+              borderSide: const BorderSide(color: goldDark, width: 0.7)),
+          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14),
+              borderSide: const BorderSide(color: gold, width: 1.2)))));
   }
 
   @override Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(backgroundColor: navy, iconTheme: const IconThemeData(color: Colors.white),
+      appBar: AppBar(backgroundColor: deep, iconTheme: const IconThemeData(color: Colors.white),
         title: const Text('الإدارة والنشر', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold))),
       body: ListView(padding: const EdgeInsets.all(16), children: [
-        const Text('انشر في التطبيق عند الجمهور، أو في قناتك $channelHandle، أو الاثنين. الرموز ما تنحفظ في التطبيق، الصقها وقت النشر بس ولا ترسلها لأحد.',
+        const Text('انشر في التطبيق عند الجمهور، أو في قناتك $channelHandle، أو الاثنين. الرموز تنحفظ في جوالك بس، تلصقها أول مرة وبعدها تلقاها جاهزة. لا ترسلها لأحد.',
             style: TextStyle(fontSize: 15, height: 1.6)),
         const SizedBox(height: 16),
         field(country, 'الدولة'),
@@ -718,8 +798,17 @@ class _AdminPageState extends State<AdminPage> {
           Expanded(child: OutlinedButton(onPressed: busy ? null : () => run(false, true),
               child: const Text('القناة فقط'))),
         ]),
-        const SizedBox(height: 14),
-        Text(status, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: navy, height: 1.6)),
+        const SizedBox(height: 6),
+        TextButton.icon(icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
+          label: const Text('مسح الرموز المحفوظة', style: TextStyle(color: Colors.redAccent)),
+          onPressed: () async {
+            final prefs = await SharedPreferences.getInstance();
+            await prefs.remove('githubToken');
+            await prefs.remove('botToken');
+            setState(() { githubToken.clear(); botToken.clear(); status = 'تم مسح الرموز من الجوال'; });
+          }),
+        const SizedBox(height: 6),
+        Text(status, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: cream, height: 1.6)),
       ]),
     );
   }
