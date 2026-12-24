@@ -29,15 +29,23 @@ class Source {
 }
 
 const sources = <Source>[
-  Source('وكالة سبأ - صنعاء', 'https://news.google.com/rss/search?q=site%3Asaba.ye+when%3A1d&hl=ar&gl=YE&ceid=YE%3Aar', 'اليمن', 'اليمن'),
+  Source('قناة المسيرة', 'https://news.google.com/rss/search?q=site%3Aalmasirah.net.ye+when%3A1d&hl=ar&gl=YE&ceid=YE%3Aar', 'اليمن', 'اليمن'),
   Source('وكالة سبأ - عدن', 'https://news.google.com/rss/search?q=site%3Asabanew.net+when%3A1d&hl=ar&gl=YE&ceid=YE%3Aar', 'اليمن', 'اليمن'),
+  Source('وكالة سبأ - صنعاء', 'https://news.google.com/rss/search?q=site%3Asaba.ye+when%3A1d&hl=ar&gl=YE&ceid=YE%3Aar', 'اليمن', 'اليمن'),
+  Source('قناة السعيدة', 'https://news.google.com/rss/search?q=site%3Aalsaeedah-tv.com+when%3A1d&hl=ar&gl=YE&ceid=YE%3Aar', 'اليمن', 'اليمن'),
+  Source('المشاهد نت', 'https://news.google.com/rss/search?q=site%3Aalmashahid.net+when%3A1d&hl=ar&gl=YE&ceid=YE%3Aar', 'اليمن', 'اليمن'),
+  Source('يمن مونيتور', 'https://news.google.com/rss/search?q=site%3Ayemenmonitor.com+when%3A1d&hl=ar&gl=YE&ceid=YE%3Aar', 'اليمن', 'اليمن'),
   Source('المصدر أونلاين', 'https://news.google.com/rss/search?q=site%3Aalmasdaronline.com+when%3A1d&hl=ar&gl=YE&ceid=YE%3Aar', 'اليمن', 'اليمن'),
-  Source('يمن مونيتور', 'https://www.yemenmonitor.com/feed', 'اليمن', 'اليمن'),
-  Source('وكالة الأنباء السعودية - واس', 'https://news.google.com/rss/search?q=site%3Aspa.gov.sa+when%3A1d&hl=ar&gl=YE&ceid=YE%3Aar', 'العالم العربي', 'السعودية'),
-  Source('الجزيرة نت', 'https://www.aljazeera.net/aljazeerarss/a7c186be-1baa-4bd4-9d80-a84db769f779/73d0e1b4-532f-45ef-b135-bfdff8b8cab9', 'العالم العربي', 'العالم العربي'),
-  Source('العربية نت', 'https://www.alarabiya.net/.mrss/ar.xml', 'العالم العربي', 'العالم العربي'),
-  Source('BBC عربي', 'https://feeds.bbci.co.uk/arabic/middleeast/rss.xml', 'العالم العربي', 'العالم العربي'),
-  Source('أخبار الأمم المتحدة', 'https://news.un.org/feed/subscribe/ar/news/all/rss.xml', 'العالم', 'العالم'),
+  Source('بران برس', 'https://news.google.com/rss/search?q=site%3Abarranpress.com+when%3A1d&hl=ar&gl=YE&ceid=YE%3Aar', 'اليمن', 'اليمن'),
+  Source('قناة الجزيرة', 'https://news.google.com/rss/search?q=site%3Aaljazeera.net+when%3A1d&hl=ar&gl=YE&ceid=YE%3Aar', 'العالم العربي', 'قطر'),
+  Source('التلفزيون العربي', 'https://news.google.com/rss/search?q=site%3Aalaraby.com+when%3A1d&hl=ar&gl=YE&ceid=YE%3Aar', 'العالم العربي', 'قطر'),
+  Source('قناة الميادين', 'https://news.google.com/rss/search?q=site%3Aalmayadeen.net+when%3A1d&hl=ar&gl=YE&ceid=YE%3Aar', 'العالم العربي', 'لبنان'),
+  Source('قناة الحدث', 'https://news.google.com/rss/search?q=site%3Aalhadath.net+when%3A1d&hl=ar&gl=YE&ceid=YE%3Aar', 'العالم العربي', 'السعودية'),
+  Source('BBC News عربي', 'https://news.google.com/rss/search?q=site%3Abbc.com/arabic+when%3A1d&hl=ar&gl=YE&ceid=YE%3Aar', 'العالم', 'بريطانيا'),
+  Source('TRT عربي', 'https://news.google.com/rss/search?q=site%3Atrtarabi.com+when%3A1d&hl=ar&gl=YE&ceid=YE%3Aar', 'العالم', 'تركيا'),
+  Source('عبري لايف', 'https://news.google.com/rss/search?q=%22%D8%A5%D8%B0%D8%A7%D8%B9%D8%A9%20%D8%A7%D9%84%D8%AC%D9%8A%D8%B4%20%D8%A7%D9%84%D8%A5%D8%B3%D8%B1%D8%A7%D8%A6%D9%8A%D9%84%D9%8A%22%20OR%20%22%D8%A7%D9%84%D9%82%D9%86%D8%A7%D8%A9%2012%22%20%D8%A5%D8%B3%D8%B1%D8%A7%D8%A6%D9%8A%D9%84%20when%3A1d&hl=ar&gl=YE&ceid=YE%3Aar', 'العالم', 'إسرائيل'),
+  Source('ميدل إيست آي', 'https://news.google.com/rss/search?q=site%3Amiddleeasteye.net+when%3A1d&hl=ar&gl=YE&ceid=YE%3Aar', 'العالم', 'بريطانيا'),
+  Source('وكالة الأناضول', 'https://news.google.com/rss/search?q=site%3Aaa.com.tr+when%3A1d&hl=ar&gl=YE&ceid=YE%3Aar', 'العالم', 'تركيا'),
 ];
 
 class NewsItem {
@@ -295,14 +303,14 @@ class _HomePageState extends State<HomePage> {
     setState(() { if (cached.isNotEmpty) items = cached; loading = cached.isEmpty; });
     final published = await fetchPublished();
     final results = <List<NewsItem>>[];
-    for (var i = 0; i < sources.length; i += 3) {
-      final batch = sources.skip(i).take(3);
+    for (var i = 0; i < sources.length; i += 6) {
+      final batch = sources.skip(i).take(6);
       results.addAll(await Future.wait(batch.map(fetchSource)));
       if (!mounted) return;
     }
     final seen = <String>{};
     final all = <NewsItem>[];
-    for (final list in [published, ...results]) {
+    for (final list in [published, ...results.map((l) => l.take(8).toList())]) {
       for (final item in list) {
         final norm = item.title.replaceAll(RegExp(r'[^\u0600-\u06FF0-9]'), '');
         if (norm.isNotEmpty && seen.add(norm)) all.add(item);
@@ -722,6 +730,9 @@ class AdminPage extends StatefulWidget {
 }
 class _AdminPageState extends State<AdminPage> {
   final country = TextEditingController(text: 'اليمن');
+  final city = TextEditingController();
+  String newsType = 'عاجل';
+  String verify = 'منسوب لمصدره';
   final source = TextEditingController(text: 'صرح الإعلام الرقمي');
   final title = TextEditingController();
   final desc = TextEditingController();
@@ -819,6 +830,9 @@ class _AdminPageState extends State<AdminPage> {
     setState(() {
       editingIndex = index;
       country.text = item['country']?.toString() ?? 'اليمن';
+      city.text = item['city']?.toString() ?? '';
+      newsType = item['type']?.toString() ?? 'عاجل';
+      verify = item['verify']?.toString() ?? 'منسوب لمصدره';
       source.text = item['source']?.toString() ?? 'صرح الإعلام الرقمي';
       title.text = item['title']?.toString() ?? '';
       desc.text = item['desc']?.toString() ?? '';
@@ -830,15 +844,23 @@ class _AdminPageState extends State<AdminPage> {
     await prefs.setString('githubToken', githubToken.text.trim());
     await prefs.setString('botToken', botToken.text.trim());
   }
-  String get newsText => '${country.text.trim()}: ${source.text.trim()}: ${title.text.trim()}'
-      '${desc.text.trim().isEmpty ? '' : '\n\n${desc.text.trim()}'}';
+  String get newsText {
+    final now = DateTime.now();
+    final h = now.hour % 12 == 0 ? 12 : now.hour % 12;
+    final time = '$h:${now.minute.toString().padLeft(2, '0')} ${now.hour < 12 ? 'صباحاً' : 'مساءً'}';
+    final icon = newsType == 'عاجل' ? '🔴' : newsType == 'بيان رسمي' ? '📄' : newsType == 'ترجمة عبرية' ? '🌐' : '📰';
+    final place = city.text.trim().isEmpty ? country.text.trim() : '${country.text.trim()} – ${city.text.trim()}';
+    return '$icon $newsType | $place\n\n${title.text.trim()}'
+        '${desc.text.trim().isEmpty ? '' : '\n\n${desc.text.trim()}'}'
+        '\n\nالمصدر: ${source.text.trim()}\nالوقت: $time\nالحالة: $verify\n\nصرح الإعلام الرقمي';
+  }
 
   Future<bool> publishApp() async {
     if (!await loadMine()) return false;
     final list = List<dynamic>.from(myNews);
     final old = (editingIndex != null && editingIndex! < list.length)
         ? list[editingIndex!] as Map<String, dynamic> : null;
-    final item = {'country': country.text.trim(), 'source': source.text.trim(),
+    final item = {'country': country.text.trim(), 'city': city.text.trim(), 'type': newsType, 'verify': verify, 'source': source.text.trim(),
       'title': title.text.trim(), 'desc': desc.text.trim(),
       'link': old?['link']?.toString() ?? '', 'image': old?['image']?.toString() ?? '',
       'category': country.text.trim() == 'اليمن' ? 'اليمن' : 'العالم العربي',
@@ -875,6 +897,17 @@ setState(() { busy = true; status = 'جاري النشر...'; });
     setState(() { busy = false; status = results.join('\n'); });
   }
 
+  Widget choice(String label, String value, List<String> options, ValueChanged<String> onPick) {
+    return Padding(padding: const EdgeInsets.only(bottom: 12),
+      child: DropdownButtonFormField<String>(value: options.contains(value) ? value : options.first,
+        dropdownColor: panel, style: const TextStyle(color: cream),
+        decoration: InputDecoration(labelText: label, labelStyle: const TextStyle(color: muted),
+          filled: true, fillColor: panel,
+          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14),
+              borderSide: const BorderSide(color: goldDark, width: 0.7))),
+        items: options.map((o) => DropdownMenuItem(value: o, child: Text(o))).toList(),
+        onChanged: (v) { if (v != null) setState(() => onPick(v)); }));
+  }
   Widget field(TextEditingController c, String label, {int lines = 1, bool obscure = false}) {
     return Padding(padding: const EdgeInsets.only(bottom: 12),
       child: TextField(controller: c, maxLines: lines, obscureText: obscure,
@@ -896,8 +929,11 @@ setState(() { busy = true; status = 'جاري النشر...'; });
         const Text('انشر في التطبيق عند الجمهور، أو في قناتك $channelHandle، أو الاثنين. الرموز تنحفظ في جوالك بس، تلصقها أول مرة وبعدها تلقاها جاهزة. لا ترسلها لأحد.',
             style: TextStyle(fontSize: 15, height: 1.6)),
         const SizedBox(height: 16),
+        choice('نوع الخبر', newsType, const ['عاجل', 'خبر', 'بيان رسمي', 'ترجمة عبرية', 'متابعة'], (v) => newsType = v),
         field(country, 'الدولة'),
+        field(city, 'المدينة (اختياري)'),
         field(source, 'المصدر أو المتحدث'),
+        choice('حالة التأكد', verify, const ['منسوب لمصدره', 'مؤكد', 'قيد التحقق'], (v) => verify = v),
         field(title, 'متن الخبر', lines: 3),
         field(desc, 'تفاصيل إضافية (اختياري)', lines: 4),
         field(githubToken, 'رمز GitHub (للنشر في التطبيق)', obscure: true),
